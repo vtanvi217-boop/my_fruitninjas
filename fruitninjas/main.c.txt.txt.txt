@@ -1,0 +1,94 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+
+#ifdef _WIN32
+#include <windows.h>
+#define sleep_ms(x) Sleep(x)
+#else
+#include <unistd.h>
+#define sleep_ms(x) usleep((x) * 1000)
+#endif
+
+#define MAX_LIVES 3
+#define FRUIT_COUNT 5
+
+// Struct to represent fruit
+typedef struct {
+    char symbol;
+    char name[15];
+    int isBomb;
+} Fruit;
+
+Fruit fruits[FRUIT_COUNT] = {
+    {'A', "Apple", 0},
+    {'B', "Banana", 0},
+    {'C', "Cherry", 0},
+    {'M', "Mango", 0},
+    {'X', "Bomb", 1}
+};
+
+void showIntro() {
+    printf("==== 🍉 FRUIT NINJA CONSOLE EDITION 🍉 ====\n");
+    printf("Slice fruits by typing their letter!\n");
+    printf("Avoid bombs (X) or it's GAME OVER!\n\n");
+}
+
+Fruit spawnFruit() {
+    int r = rand() % FRUIT_COUNT;
+    return fruits[r];
+}
+
+int handleInput(Fruit f) {
+    char input;
+    scanf(" %c", &input);
+
+    if (input == f.symbol || input == f.symbol + 32)
+        return 1;
+    return 0;
+}
+
+int main() {
+    srand(time(NULL));
+
+    int score = 0;
+    int lives = MAX_LIVES;
+
+    showIntro();
+
+    while (lives > 0) {
+        Fruit current = spawnFruit();
+
+        printf("Fruit Appeared: %s (%c)\n", current.name, current.symbol);
+        printf("Slice it: ");
+
+        int sliced = handleInput(current);
+
+        if (sliced) {
+            if (current.isBomb) {
+                printf("💣 BOOM! You hit a bomb!\n");
+                break;
+            } else {
+                printf("💥 Nice slice!\n");
+                score += 10;
+            }
+        } else {
+            if (!current.isBomb) {
+                printf("❌ Missed fruit!\n");
+                lives--;
+            } else {
+                printf("Good! You avoided a bomb.\n");
+            }
+        }
+
+        printf("Score: %d | Lives: %d\n", score, lives);
+        printf("------------------------------\n");
+
+        sleep_ms(900);
+    }
+
+    printf("\n💀 GAME OVER 💀\n");
+    printf("Final Score: %d\n", score);
+
+    return 0;
+}
